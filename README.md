@@ -1,106 +1,122 @@
-# Obesity Risk Level Prediction
+# Obesity Risk Prediction
 
 ## Project Overview
 
-This project uses machine-learning methods to predict obesity risk levels based on a person's health, eating habits, physical activity, and lifestyle information.
+This project uses machine-learning models to predict whether a person is classified as obese based on health, eating, physical-activity, and lifestyle information.
 
-The project includes:
+The original dataset contains seven obesity-risk categories. For the main machine-learning experiment, these labels are converted into a binary target:
 
-- Data exploration
-- Data cleaning and preprocessing
-- Feature encoding and scaling
-- Training multiple machine-learning models
-- Model comparison
-- Model evaluation
-- Final written report
-- Final presentation
+```text
+1 = Obesity_Type_I, Obesity_Type_II, or Obesity_Type_III
+0 = all other risk categories
+```
+
+The project compares three model families:
+
+- Logistic Regression
+- Support Vector Machine (SVM)
+- Random Forest
 
 ## Dataset
 
-The dataset used in this project is:
+The original dataset is `data/11_obesity_risk_levels_train.csv`.
 
-```text
-11_obesity_risk_levels_train.csv
-```
+It contains 1,794 observations and 17 columns, including the original target `NObeyesdad`. Notebook 1 removes duplicate rows, processes the data, creates the binary target, encodes categorical columns, and creates the training and testing files used by the modeling notebooks.
 
-The dataset contains 1,794 rows and 17 columns. The target column is:
+The input data includes:
 
-```text
-NObeyesdad
-```
-
-The target contains seven obesity-risk categories:
-
-- `Insufficient_Weight`
-- `Normal_Weight`
-- `Overweight_Level_I`
-- `Overweight_Level_II`
-- `Obesity_Type_I`
-- `Obesity_Type_II`
-- `Obesity_Type_III`
-
-The dataset includes information about:
-
-- Gender
-- Age
-- Height
-- Weight
-- Family history of overweight
-- Food consumption habits
+- Age, height, and weight
+- Gender and family history
+- Food and meal habits
 - Water consumption
 - Physical activity
 - Technology use
+- Smoking and calorie-monitoring habits
 - Transportation habits
 
-## Team Members
+## Feature Experiments
 
-| Team Member | Responsibility |
+The machine-learning notebook compares four feature sets:
+
+| Feature set | Description |
 |---|---|
-| Thien Doan | Machine Learning |
-| Jonathan Estudillo | Data Processing |
-| Isa Pudiyapura | Project Management |
+| Original | Original processed features, including height and weight |
+| BMI benchmark | Original features plus calculated BMI |
+| Engineered | Original features plus lifestyle ratios |
+| Behavioral | Engineered features with BMI-related body measurements removed |
 
-## Project Responsibilities
+The engineered features are:
 
-### Data Processing
+- `Activity_screen_ratio`
+- `HighCalorie_Activity_Ratio`
+- `Water_meal_ratio`
 
-The data-processing portion of the project includes:
+The BMI benchmark is expected to perform extremely well because the obesity labels are closely related to body measurements and BMI. The behavioral experiment is more meaningful for testing whether lifestyle information can predict obesity without relying on height, weight, or BMI.
 
-- Loading and inspecting the dataset
-- Checking the data types
-- Checking for missing values
-- Checking for duplicate rows
-- Separating features and target labels
-- Splitting the data into training and testing sets
-- Using stratified splitting to preserve class proportions
-- Encoding categorical features
-- Scaling numerical features when appropriate
-- Preventing data leakage by fitting preprocessing only on training data
+## Machine-Learning Workflow
 
-### Machine Learning
+### Notebook 1: Data exploration and preprocessing
 
-Multiple machine-learning models will be trained and compared. Possible models include:
+Notebook 1:
 
-- Logistic Regression
-- Decision Tree
-- Random Forest
-- K-Nearest Neighbors
-- Support Vector Machine
+- Loads and explores the raw dataset
+- Checks data types and missing values
+- Removes exact duplicate rows
+- Creates the binary obesity target
+- Encodes categorical features
+- Creates the processed training and testing files
 
-The best model will be selected based on its performance and suitability for the project.
+### Notebook 2: Model training and selection
 
-### Model Evaluation
+Notebook 2 is the main machine-learning notebook. It:
 
-The models may be evaluated using:
+- Loads only the processed training data
+- Creates one sub-training and validation split
+- Builds the original, BMI, engineered, and behavioral feature sets
+- Compares Logistic Regression, SVM, and Random Forest
+- Uses accuracy, precision, recall, and F1-score
+- Performs stratified cross-validation
+- Tunes all three model families using `GridSearchCV`
+- Compares training error, validation error, and generalization gap
+- Creates Logistic Regression coefficient plots
+- Saves the selected behavioral Random Forest for later evaluation
 
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- Confusion matrix
-- Cross-validation
+The test set is intentionally not used in Notebook 2. It should be used only for final evaluation in Notebook 3.
 
-The final evaluation methods will be updated according to the professor's project requirements.
+### Notebook 3: Final evaluation
+
+Notebook 3 is intended for the final test-set evaluation, confusion matrix, final metrics, and error analysis after the model has been selected.
+
+## Current Model-Development Results
+
+For the behavioral feature set, the tuned models produced the following development results:
+
+| Model | Cross-validation F1 | Validation F1 |
+|---|---:|---:|
+| Logistic Regression | 0.777 | 0.785 |
+| SVM | 0.878 | 0.908 |
+| Random Forest | 0.908 | 0.933 |
+
+The tuned Random Forest was selected as the strongest behavioral model because it achieved the highest cross-validation and validation F1-scores.
+
+The error analysis also showed a bias-variance difference:
+
+- Logistic Regression has relatively high training and validation error, suggesting high bias.
+- Random Forest has nearly zero training error and a larger validation error, suggesting higher variance.
+- SVM provides a more balanced bias-variance tradeoff.
+
+## Evaluation Metrics
+
+The project uses more than accuracy because the model must measure both types of classification performance:
+
+- **Accuracy:** Percentage of all correct predictions
+- **Precision:** Of the people predicted as obese, how many were actually obese
+- **Recall:** Of the people who were actually obese, how many were detected
+- **F1-score:** Balance between precision and recall
+- **Confusion matrix:** Shows correct and incorrect predictions by class
+- **Cross-validation mean and standard deviation:** Measures average performance and stability across folds
+
+F1-score is used as the main model-selection metric because it considers both precision and recall.
 
 ## Repository Structure
 
@@ -108,18 +124,19 @@ The final evaluation methods will be updated according to the professor's projec
 group8_project/
 │
 ├── data/
-│   └── 11_obesity_risk_levels_train.csv
+│   ├── 11_obesity_risk_levels_train.csv
+│   ├── obesity_train.csv
+│   └── obesity_test.csv
 │
 ├── notebooks/
 │   ├── 01_data_exploration_preprocessing.ipynb
 │   ├── 02_model_training_comparison.ipynb
-│   └── 03_model_evaluation_tuning.ipynb
+│   ├── 03_model_evaluation_tuning.ipynb
+│   └── ml_utils.py
 │
-├── report/
-│   └── final_report.pdf
-│
-├── presentation/
-│   └── final_presentation.pptx
+├── results/
+│   ├── final_behavioral_random_forest.joblib
+│   └── model_comparison.csv
 │
 ├── README.md
 └── .gitignore
@@ -127,89 +144,63 @@ group8_project/
 
 ## Installation
 
-Install the required Python libraries:
+Create and activate a Python virtual environment, then install the required packages:
 
 ```bash
-pip install pandas numpy scikit-learn matplotlib seaborn jupyter
+pip install pandas numpy scikit-learn matplotlib seaborn jupyter joblib
 ```
 
 ## How to Run the Project
 
-1. Clone the repository:
-
-```bash
-git clone https://github.com/f26-sjsu-cmpe188/group8_project.git
-```
-
-2. Open the project directory:
-
-```bash
-cd group8_project
-```
-
-3. Start Jupyter Notebook:
+From the project directory, start Jupyter:
 
 ```bash
 jupyter notebook
 ```
 
-4. Open the notebooks in the `notebooks` folder.
-
-5. Run the notebooks in the following order:
+Run the notebooks in this order:
 
 ```text
-01_data_exploration_preprocessing.ipynb
-02_model_training_comparison.ipynb
-03_model_evaluation_tuning.ipynb
+1. notebooks/01_data_exploration_preprocessing.ipynb
+2. notebooks/02_model_training_comparison.ipynb
+3. notebooks/03_model_evaluation_tuning.ipynb
 ```
 
-## Data-Processing Principles
+Notebook 2 imports reusable functions from `notebooks/ml_utils.py`. Keep that file in the `notebooks` directory so the import works correctly.
 
-To prevent data leakage:
+## Reproducibility and Data-Leakage Controls
 
-- The dataset will be split before fitting preprocessing steps.
-- Imputers, scalers, and encoders will be fitted using training data only.
-- The same fitted preprocessing steps will be applied to the test data.
-- The test set will be used only for final evaluation.
-- Categorical features will be encoded consistently across training and testing data.
+The project uses `random_state=42` for reproducible data splits and model results.
 
-## Project Deliverables
+Notebook 2:
 
-The final submission will include:
+- Keeps the test set separate from model development
+- Uses the same stratified rows for the feature-set comparisons
+- Places scaling inside model pipelines
+- Uses cross-validation for model selection
+- Uses the validation set to compare development results
+- Saves the selected model only after model selection
 
-- Data-processing notebook
-- Machine-learning notebook
-- Model comparison and evaluation
-- Final written report
-- Final presentation
+The final test set should not be used to tune hyperparameters or choose between models.
 
-## Project Requirements
+## Limitations
 
-The official project requirements and grading rubric have not been provided yet. This section will be updated when the professor releases the final instructions.
+The obesity labels in this dataset are strongly related to height, weight, and BMI. Therefore, models using those variables can achieve very high performance because they can learn a near-direct relationship with the label.
 
-## Project Status
+The behavioral experiment removes BMI, height, and weight to provide a more general lifestyle-based analysis. Its performance is lower, but its interpretation is more meaningful for studying lifestyle information.
 
-The project is currently in the initial setup and data-processing stage.
+The model coefficients describe associations learned by the model. They should not be interpreted as proof that a feature causes obesity.
 
-## Project Timeline
+## AI Usage Disclosure
 
-The first project presentation is scheduled for **November 17, 2026**.
+AI tools were used as a learning and coding assistant during this project. AI helped explain machine-learning concepts, suggest improvements to the preprocessing and modeling workflow, reduce repeated code, and improve comments and interpretations.
 
-| Date | Milestone | Main Deliverables |
-|---|---|---|
-| November 6-8, 2026 | Data exploration and preprocessing | Clean dataset, exploratory analysis, feature/target separation, train/test split, and preprocessing pipeline |
-| November 9-11, 2026 | Train machine-learning models | Train multiple baseline models |
-| November 12-13, 2026 | Compare model performance | Model comparison table, evaluation metrics, and initial best-model selection |
-| November 14, 2026 | Tune the best-performing model | Hyperparameter tuning and cross-validation results |
-| November 15, 2026 | Complete the final report | Final results, analysis, discussion, and conclusion |
-| November 16, 2026 | Prepare the presentation | Final slides, charts, speaking roles, and practice presentation |
-| November 17, 2026 | Present the project | First project presentation |
-| November 18-19, 2026 | Final review and submission | Apply presentation feedback, verify all files, and submit the final project if required |
+The team reviewed, modified, and tested the suggested code. The final model choices, feature-engineering decisions, evaluation results, and interpretations were verified by the team. The team is responsible for understanding and explaining the submitted work.
 
-### Team Schedule
+## Team Responsibilities
 
-- **Jonathan:** Complete and document the data-processing work.
-- **Thien:** Train, compare, and tune the machine-learning models.
-- **Isa:** Coordinate deadlines, combine the report and presentation, and organize the final submission.
-
-The team should commit and push progress to GitHub after each major milestone.
+| Team member | Responsibility |
+|---|---|
+| Thien Doan | Machine-learning models, feature engineering, cross-validation, tuning, and model interpretation |
+| Jonathan Estudillo | Data processing and preprocessing documentation |
+| Isa Pudiyapura | Project coordination, report organization, and presentation preparation |
